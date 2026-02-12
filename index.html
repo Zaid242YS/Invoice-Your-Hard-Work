@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Invoice Template</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6', // Teal
+                            600: '#0d9488',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base styles for contenteditable to look clean */
+        [contenteditable="true"] {
+            outline: none;
+            transition: all 0.2s;
+            border-bottom: 1px dashed transparent;
+        }
+        
+        [contenteditable="true"]:hover {
+            border-bottom: 1px dashed #cbd5e1;
+            background-color: #f8fafc;
+        }
+
+        [contenteditable="true"]:focus {
+            border-bottom: 1px solid #14b8a6;
+            background-color: #f0fdfa;
+        }
+
+        /* Hide empty placeholder spans when not focused if needed */
+        [contenteditable="true"]:empty:before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            pointer-events: none;
+            display: block; /* For Firefox */
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #invoice-container {
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            [contenteditable="true"]:hover, 
+            [contenteditable="true"]:focus {
+                border-bottom: 1px dashed transparent;
+                background-color: transparent;
+            }
+            .page-break-inside-avoid {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Action Bar (Non-Printable) -->
+    <div class="no-print sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div>
+            <h1 class="text-lg font-semibold text-slate-800">Invoice Editor</h1>
+            <p class="text-sm text-slate-500">Click any text to edit. Totals calculate automatically.</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="resetInvoice()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-2">
+                <i class="ph ph-arrow-counter-clockwise text-lg"></i> Reset
+            </button>
+            <button onclick="window.print()" class="px-4 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-500 rounded-lg transition-colors shadow-sm flex items-center gap-2">
+                <i class="ph ph-printer text-lg"></i> Print / Save PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Invoice Wrapper -->
+    <div class="py-12 px-4 sm:px-6 lg:px-8">
+        <!-- Main Invoice Document -->
+        <div id="invoice-container" class="max-w-4xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden print:rounded-none">
+            
+            <!-- Top Brand Bar -->
+            <div class="h-3 bg-brand-500 w-full"></div>
+
+            <div class="p-8 sm:p-12">
+                <!-- Header Section -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 border-b border-slate-200 pb-8 mb-8">
+                    <!-- Logo & Company Name -->
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 bg-brand-50 rounded-xl flex items-center justify-center text-brand-500 border border-brand-100 relative group overflow-hidden">
+                            <!-- Placeholder Logo Icon -->
+                            <i class="ph-fill ph-hexagon text-4xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900" contenteditable="true" data-placeholder="Company Name">Acme Studio</h2>
+                            <p class="text-sm text-slate-500" contenteditable="true" data-placeholder="Tagline or Slogan">Creative Design Agency</p>
+                        </div>
+                    </div>
+
+                    <!-- Invoice Title & Details -->
+                    <div class="text-left md:text-right w-full md:w-auto">
+                        <h1 class="text-4xl font-black text-slate-200 uppercase tracking-widest mb-2" contenteditable="true">INVOICE</h1>
+                        <div class="flex flex-col gap-1 text-sm text-slate-600">
+                            <div class="flex justify-start md:justify-end gap-2">
+                                <span class="font-medium text-slate-400">Invoice No:</span>
+                                <span contenteditable="true" class="font-semibold text-slate-800">#INV-2026-001</span>
+                            </div>
+                            <div class="flex justify-start md:justify-end gap-2">
+                                <span class="font-medium text-slate-400">Issue Date:</span>
+                                <span contenteditable="true" class="font-semibold text-slate-800">Feb 12, 2026</span>
+                            </div>
+                            <div class="flex justify-start md:justify-end gap-2">
+                                <span class="font-medium text-slate-400">Due Date:</span>
+                                <span contenteditable="true" class="font-semibold text-slate-800">Feb 26, 2026</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Billing Information -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10">
+                    <!-- Billed From -->
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Billed From</h3>
+                        <div class="text-sm text-slate-700 leading-relaxed space-y-1">
+                            <div contenteditable="true" class="font-semibold text-slate-900 text-base" data-placeholder="Your Name / Company">Acme Studio LLC</div>
+                            <div contenteditable="true" data-placeholder="Street Address">123 Creative Boulevard</div>
+                            <div contenteditable="true" data-placeholder="City, State, Zip">San Francisco, CA 94107</div>
+                            <div contenteditable="true" data-placeholder="Country">United States</div>
+                            <div contenteditable="true" data-placeholder="Email" class="text-brand-600 mt-2">hello@acmestudio.com</div>
+                        </div>
+                    </div>
+
+                    <!-- Billed To -->
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Billed To</h3>
+                        <div class="text-sm text-slate-700 leading-relaxed space-y-1 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <div contenteditable="true" class="font-semibold text-slate-900 text-base" data-placeholder="Client Name / Company">Stark Industries</div>
+                            <div contenteditable="true" data-placeholder="Street Address">200 Park Avenue</div>
+                            <div contenteditable="true" data-placeholder="City, State, Zip">New York, NY 10166</div>
+                            <div contenteditable="true" data-placeholder="Country">United States</div>
+                            <div contenteditable="true" data-placeholder="Email" class="text-brand-600 mt-2">tony@starkindustries.com</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoice Items Table -->
+                <div class="mb-8 overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-y-2 border-slate-200 text-sm">
+                                <th class="py-4 px-2 font-semibold text-slate-800 w-1/2">Item Description</th>
+                                <th class="py-4 px-2 font-semibold text-slate-800 text-center w-16">Qty</th>
+                                <th class="py-4 px-2 font-semibold text-slate-800 text-right w-32">Rate</th>
+                                <th class="py-4 px-2 font-semibold text-slate-800 text-right w-32">Amount</th>
+                                <th class="py-4 px-2 no-print w-10"></th> <!-- Delete column -->
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-items" class="text-sm">
+                            <!-- Default Row 1 -->
+                            <tr class="border-b border-slate-100 item-row group page-break-inside-avoid">
+                                <td class="py-4 px-2">
+                                    <div contenteditable="true" class="font-semibold text-slate-800 mb-1" data-placeholder="Item Name">Website Redesign</div>
+                                    <div contenteditable="true" class="text-slate-500 text-xs" data-placeholder="Item description">Complete UI/UX overhaul and frontend development.</div>
+                                </td>
+                                <td class="py-4 px-2 text-center align-top">
+                                    <span contenteditable="true" class="qty block" oninput="calculateTotals()">1</span>
+                                </td>
+                                <td class="py-4 px-2 text-right align-top whitespace-nowrap">
+                                    <span class="text-slate-400">$</span><span contenteditable="true" class="rate" oninput="calculateTotals()">4500.00</span>
+                               </td>
+                                <td class="py-4 px-2 text-right align-top font-medium text-slate-800 whitespace-nowrap">
+                                    <span>$</span><span class="amount">4500.00</span>
+                                </td>
+                                <td class="py-4 px-2 align-top text-right no-print">
+                                    <button onclick="removeRow(this)" class="text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                                        <i class="ph ph-trash text-lg"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <!-- Default Row 2 -->
+                            <tr class="border-b border-slate-100 item-row group page-break-inside-avoid">
+                                <td class="py-4 px-2">
+                                    <div contenteditable="true" class="font-semibold text-slate-800 mb-1" data-placeholder="Item Name">Brand Identity</div>
+                                    <div contenteditable="true" class="text-slate-500 text-xs" data-placeholder="Item description">Logo design, color palette, and brand guidelines.</div>
+                                </td>
+                                <td class="py-4 px-2 text-center align-top">
+                                    <span contenteditable="true" class="qty block" oninput="calculateTotals()">1</span>
+                                </td>
+                                <td class="py-4 px-2 text-right align-top whitespace-nowrap">
+                                    <span class="text-slate-400">$</span><span contenteditable="true" class="rate" oninput="calculateTotals()">2800.00</span>
+                                </td>
+                                <td class="py-4 px-2 text-right align-top font-medium text-slate-800 whitespace-nowrap">
+                                    <span>$</span><span class="amount">2800.00</span>
+                                </td>
+                                <td class="py-4 px-2 align-top text-right no-print">
+                                    <button onclick="removeRow(this)" class="text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                                        <i class="ph ph-trash text-lg"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <!-- Default Row 3 -->
+                            <tr class="border-b border-slate-100 item-row group page-break-inside-avoid">
+                                <td class="py-4 px-2">
+                                    <div contenteditable="true" class="font-semibold text-slate-800 mb-1" data-placeholder="Item Name">Maintenance (Monthly)</div>
+                                    <div contenteditable="true" class="text-slate-500 text-xs" data-placeholder="Item description">Server hosting and minor updates.</div>
+                                </td>
+                                <td class="py-4 px-2 text-center align-top">
+                                    <span contenteditable="true" class="qty block" oninput="calculateTotals()">3</span>
+                                </td>
+                                <td class="py-4 px-2 text-right align-top whitespace-nowrap">
+                                    <span class="text-slate-400">$</span><span contenteditable="true" class="rate" oninput="calculateTotals()">150.00</span>
+                                </td>
+                                <td class="py-4 px-2 text-right align-top font-medium text-slate-800 whitespace-nowrap">
+                                    <span>$</span><span class="amount">450.00</span>
+                                </td>
+                                <td class="py-4 px-2 align-top text-right no-print">
+                                    <button onclick="removeRow(this)" class="text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                                        <i class="ph ph-trash text-lg"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <!-- Add Row Button (Non-Printable) -->
+                    <div class="mt-4 no-print">
+                        <button onclick="addRow()" class="text-sm font-medium text-brand-600 hover:text-brand-700 flex items-center gap-1 transition-colors px-2 py-1 hover:bg-brand-50 rounded">
+                            <i class="ph ph-plus-circle text-lg"></i> Add New Item
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Totals Section -->
+                <div class="flex flex-col md:flex-row justify-between items-start gap-8 page-break-inside-avoid">
+                    
+                    <!-- Payment Info / Notes -->
+                    <div class="w-full md:w-1/2 order-2 md:order-1">
+                        <div class="bg-slate-50 rounded-xl p-5 border border-slate-100">
+                            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Payment Details</h3>
+                            <div class="text-sm text-slate-700 space-y-2">
+                                <div class="grid grid-cols-[100px_1fr] gap-2">
+                                    <span class="text-slate-500">Bank Name:</span>
+                                    <span contenteditable="true" class="font-medium" data-placeholder="Enter Bank Name">Global Finance Bank</span>
+                                </div>
+                                <div class="grid grid-cols-[100px_1fr] gap-2">
+                                    <span class="text-slate-500">Account Name:</span>
+                                    <span contenteditable="true" class="font-medium" data-placeholder="Account Holder Name">Acme Studio LLC</span>
+                                </div>
+                                <div class="grid grid-cols-[100px_1fr] gap-2">
+                                    <span class="text-slate-500">Account No:</span>
+                                    <span contenteditable="true" class="font-medium tracking-wide" data-placeholder="0000 0000 0000">1234 5678 9012</span>
+                                </div>
+                                <div class="grid grid-cols-[100px_1fr] gap-2">
+                                    <span class="text-slate-500">SWIFT/BIC:</span>
+                                    <span contenteditable="true" class="font-medium uppercase" data-placeholder="SWIFT Code">GLOFINUS33</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Calculation Table -->
+                    <div class="w-full md:w-5/12 order-1 md:order-2">
+                        <table class="w-full text-sm text-right">
+                            <tbody>
+                                <tr class="border-b border-slate-100">
+                                    <td class="py-3 px-2 text-slate-500">Subtotal</td>
+                                    <td class="py-3 px-2 font-medium text-slate-800 whitespace-nowrap">
+                                        <span>$</span><span id="subtotal">7750.00</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-slate-100">
+                                    <td class="py-3 px-2 text-slate-500 flex justify-end items-center gap-2">
+                                        Tax (<span contenteditable="true" id="tax-rate" oninput="calculateTotals()" class="w-8 text-right underline decoration-slate-300 decoration-dashed">5</span>%)
+                                    </td>
+                                    <td class="py-3 px-2 font-medium text-slate-800 whitespace-nowrap">
+                                        <span>$</span><span id="tax-amount">387.50</span>
+                                    </td>
+                                </tr>
+                                <tr class="text-lg">
+                                    <td class="py-4 px-2 font-bold text-slate-900">Total Due</td>
+                                    <td class="py-4 px-2 font-black text-brand-600 whitespace-nowrap">
+                                        <span>$</span><span id="grand-total">8137.50</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Footer Notes -->
+                <div class="mt-16 pt-8 border-t border-slate-200 text-sm text-slate-500 text-center md:text-left page-break-inside-avoid">
+                    <h4 class="font-semibold text-slate-700 mb-1" contenteditable="true">Terms & Conditions</h4>
+                    <p contenteditable="true" data-placeholder="Enter terms and conditions here.">Please pay within 15 days of receiving this invoice. A late fee of 1.5% per month will be applied to overdue balances. Thank you for your business!</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        // Format number to 2 decimal places
+        const formatMoney = (num) => {
+            return (Math.round(num * 100) / 100).toFixed(2);
+        };
+
+        // Main calculation function
+        function calculateTotals() {
+            let subtotal = 0;
+            const rows = document.querySelectorAll('.item-row');
+
+            rows.forEach(row => {
+                // Get clean numeric values, defaulting to 0 if empty or invalid
+                let qtyText = row.querySelector('.qty').innerText.replace(/[^0-9.-]+/g,"");
+                let rateText = row.querySelector('.rate').innerText.replace(/[^0-9.-]+/g,"");
+                
+                let qty = parseFloat(qtyText) || 0;
+                let rate = parseFloat(rateText) || 0;
+                
+                let amount = qty * rate;
+                
+                // Update row amount
+                row.querySelector('.amount').innerText = formatMoney(amount);
+                
+                subtotal += amount;
+            });
+
+            // Update Subtotal
+            document.getElementById('subtotal').innerText = formatMoney(subtotal);
+
+            // Calculate Tax
+            let taxRateText = document.getElementById('tax-rate').innerText.replace(/[^0-9.-]+/g,"");
+            let taxRate = parseFloat(taxRateText) || 0;
+            let taxAmount = subtotal * (taxRate / 100);
+            
+            // Update Tax Amount
+            document.getElementById('tax-amount').innerText = formatMoney(taxAmount);
+
+            // Calculate Grand Total
+            let grandTotal = subtotal + taxAmount;
+            document.getElementById('grand-total').innerText = formatMoney(grandTotal);
+        }
+
+        // Add a new row to the table
+        function addRow() {
+            const tbody = document.getElementById('invoice-items');
+            const tr = document.createElement('tr');
+            tr.className = 'border-b border-slate-100 item-row group page-break-inside-avoid';
+            tr.innerHTML = `
+                <td class="py-4 px-2">
+                    <div contenteditable="true" class="font-semibold text-slate-800 mb-1" data-placeholder="Item Name">New Item</div>
+                    <div contenteditable="true" class="text-slate-500 text-xs" data-placeholder="Item description">Item description goes here.</div>
+                </td>
+                <td class="py-4 px-2 text-center align-top">
+                    <span contenteditable="true" class="qty block" oninput="calculateTotals()">1</span>
+                </td>
+                <td class="py-4 px-2 text-right align-top whitespace-nowrap">
+                    <span class="text-slate-400">$</span><span contenteditable="true" class="rate" oninput="calculateTotals()">0.00</span>
+                </td>
+                <td class="py-4 px-2 text-right align-top font-medium text-slate-800 whitespace-nowrap">
+                    <span>$</span><span class="amount">0.00</span>
+                </td>
+                <td class="py-4 px-2 align-top text-right no-print">
+                    <button onclick="removeRow(this)" class="text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                        <i class="ph ph-trash text-lg"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            calculateTotals();
+            
+            // Focus on the new item name
+            tr.querySelector('[data-placeholder="Item Name"]').focus();
+        }
+
+        // Remove a row
+        function removeRow(btn) {
+            const row = btn.closest('tr');
+            row.remove();
+            calculateTotals();
+        }
+
+        // Hard reset (reload page to clear edits)
+        function resetInvoice() {
+            if(confirm("Are you sure you want to reset all data? This cannot be undone.")) {
+                window.location.reload();
+            }
+        }
+
+        // Prevent Enter key from creating new divs in contenteditable
+        document.addEventListener('keydown', function(e) {
+            if (e.target.getAttribute('contenteditable') === 'true') {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    // Optional: Move focus to next editable element here if desired
+                    e.target.blur();
+                }
+            }
+        });
+
+        // Initial calculation on load to ensure accuracy
+        window.onload = calculateTotals;
+    </script>
+</body>
+</html>
